@@ -6,7 +6,10 @@ import {
 } from "@tanstack/react-query"
 
 import { fetchCategories } from "@/api/categories"
-import { deleteProduct, fetchProducts, type ProductQuery } from "@/api/products"
+import {
+  createProduct, deleteProduct, fetchProduct, fetchProducts, updateProduct,
+  type CreateProductInput, type ProductInput, type ProductQuery,
+} from "@/api/products"
 
 // L'id de la boutique fait partie de la clé : après un changement de boutique,
 // jamais de produits de l'ancienne boutique en cache.
@@ -33,5 +36,31 @@ export function useCategories() {
     queryKey: ["categories"],
     queryFn: fetchCategories,
     staleTime: 10 * 60 * 1000, // la liste ne change presque jamais
+  })
+}
+export function useProduct(id: string | undefined) {
+  return useQuery({
+    queryKey: ["product", id],
+    queryFn: () => fetchProduct(id!),
+    enabled: !!id,
+  })
+}
+
+export function useCreateProduct(companyId: string | undefined) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreateProductInput) => createProduct(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["products", companyId] }),
+  })
+}
+
+export function useUpdateProduct(companyId: string | undefined, id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ProductInput) => updateProduct(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["products", companyId] })
+      queryClient.invalidateQueries({ queryKey: ["product", id] })
+    },
   })
 }

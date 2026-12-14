@@ -21,10 +21,7 @@ import {
 } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-// ---- À adapter ----
-const APP_NAME = "Tijara" // nom provisoire de la plateforme
-const LOGIN_PATH = "/login"
-const REGISTER_PATH = "/signup"
+
 // -------------------
 
 const features = [
@@ -87,6 +84,10 @@ const sampleOrders = [
   { number: "CMD-2026-00001", client: "Mehdi Jlassi", total: "89.000 TND", status: "Livrée" },
 ]
 const CREATE_COMPANY_PATH = "/create-company" // la route de votre page de création
+// ---- À adapter ----
+const APP_NAME = "Tijara" // nom provisoire de la plateforme
+const LOGIN_PATH = "/login"
+const REGISTER_PATH = "/signup"
 
 // null = vérification en cours, true = connecté, false = visiteur
 function useIsAuthenticated(): boolean | null {
@@ -106,7 +107,7 @@ function useIsAuthenticated(): boolean | null {
 }
 
 export default function LandingPage() {
-    const authenticated = useIsAuthenticated()
+  const authenticated = useIsAuthenticated()
   const startPath = authenticated ? CREATE_COMPANY_PATH : REGISTER_PATH
   return (
     <div className="min-h-screen bg-background text-foreground">
