@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/table"
 import { useCategories, useDeleteProduct, useProducts } from "@/hooks/use-products"
 import { useCompanies } from "@/hooks/use-my-company"
-
 import { getColumns } from "./columns"
+import { RestockDialog } from "./RestockDialog"
 
 // ---- À adapter ----
 const NEW_PRODUCT_PATH = "/products/new"
@@ -59,6 +59,7 @@ export default function ProductsPage() {
   const [sorting, setSorting] = useState<SortingState>([{ id: "createdAt", desc: true }])
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(20)
+  const [restockTarget, setRestockTarget] = useState<Product | null>(null)
 
   const query: ProductQuery = {
     q: search.trim() || undefined,
@@ -89,6 +90,7 @@ export default function ProductsPage() {
         categoryName: (id) => categories.find((c) => c.id === id)?.name,
         //onEdit: (p: Product) => window.location.assign(editPath(p.id)),
         onEdit: (p: Product) => navigate(editPath(p.id)),
+        onRestock: (p: Product) => setRestockTarget(p),
         onDelete: (p: Product) => {
           if (window.confirm(`Supprimer « ${p.name} » ? Cette action est définitive.`)) {
             removeProduct.mutate(p.id)
@@ -298,6 +300,14 @@ export default function ProductsPage() {
           </Button>
         </div>
       </div>
+      {restockTarget && (
+  <RestockDialog
+    key={restockTarget.id}
+    product={restockTarget}
+    companyId={company?.id}
+    onClose={() => setRestockTarget(null)}
+  />
+)}
     </div>
   )
 }

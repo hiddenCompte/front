@@ -8,6 +8,7 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
+  PackagePlus,
 } from "lucide-react"
 
 import type { Product } from "@/api/products"
@@ -25,6 +26,7 @@ type ColumnOptions = {
   currency: string
   categoryName: (id: string | null) => string | undefined
   onEdit: (product: Product) => void
+  onRestock: (product: Product) => void 
   onDelete: (product: Product) => void
 }
 
@@ -59,6 +61,7 @@ export function getColumns({
   currency,
   categoryName,
   onEdit,
+  onRestock,
   onDelete,
 }: ColumnOptions): ColumnDef<Product>[] {
   const money = new Intl.NumberFormat("fr-TN", {
@@ -152,6 +155,12 @@ export function getColumns({
                 <Pencil className="size-4" />
                 Modifier
               </DropdownMenuItem>
+              {row.original.trackStock && (                                       
+                <DropdownMenuItem className="gap-2" onClick={() => onRestock(row.original)}>
+                  <PackagePlus className="size-4" />
+                  Réapprovisionner
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="gap-2 text-destructive"

@@ -129,3 +129,17 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
   if (!res.ok) throw await toApiError(res)
   return res.json()
 }
+
+export async function restockProduct(
+  id: string,
+  input: { quantity: number; note?: string }
+): Promise<Product> {
+  const res = await fetch(`/api/products/${id}/stock/restock`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...(await csrfHeaders()) },
+    body: JSON.stringify(input),
+  })
+  if (!res.ok) throw await toApiError(res)
+  return res.json()
+}

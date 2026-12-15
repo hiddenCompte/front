@@ -7,7 +7,7 @@ import {
 
 import { fetchCategories } from "@/api/categories"
 import {
-  createProduct, deleteProduct, fetchProduct, fetchProducts, updateProduct,
+  createProduct, deleteProduct, fetchProduct, fetchProducts, updateProduct,restockProduct,
   type CreateProductInput, type ProductInput, type ProductQuery,
 } from "@/api/products"
 
@@ -61,6 +61,18 @@ export function useUpdateProduct(companyId: string | undefined, id: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products", companyId] })
       queryClient.invalidateQueries({ queryKey: ["product", id] })
+    },
+  })
+}
+
+export function useRestockProduct(companyId: string | undefined) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, quantity, note }: { id: string; quantity: number; note?: string }) =>
+      restockProduct(id, { quantity, note }),
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["products", companyId] })
+      queryClient.invalidateQueries({ queryKey: ["product", vars.id] })
     },
   })
 }
